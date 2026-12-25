@@ -156,14 +156,15 @@ const top0=()=>{if(!moved)scrollTo({top:0,behavior:'instant'})};
 clean();top0();requestAnimationFrame(top0);addEventListener('load',()=>{top0();setTimeout(top0,120)});addEventListener('pageshow',e=>{if(e.persisted){moved=false;top0()}});
 document.querySelectorAll('nav a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const t=document.querySelector(a.getAttribute('href'));if(t){e.preventDefault();moved=true;t.scrollIntoView()}}));
 /* Музыка: браузеры не дают включать звук до первого касания, поэтому пробуем сразу, а если нельзя, то по первому нажатию. */
+const MUSIC=false; /* музыка временно выключена; чтобы вернуть, поставить true */
 const M=document.getElementById('snd'),Q=document.getElementById('mute');let want=true,fade;try{want=localStorage.getItem('snd')!=='off'}catch(e){}
 const ev=['pointerup','touchend','click','keydown'],mark=()=>Q.setAttribute('aria-pressed',!M.paused);
-const start=()=>{if(!want||!M.paused)return;M.volume=0;const p=M.play();if(p)p.then(()=>{ev.forEach(n=>removeEventListener(n,first,true));clearInterval(fade);fade=setInterval(()=>{M.volume=Math.min(.45,M.volume+.015);if(M.volume>=.45)clearInterval(fade)},60)}).catch(()=>{})};
+const start=()=>{if(!MUSIC||!want||!M.paused)return;M.volume=0;const p=M.play();if(p)p.then(()=>{ev.forEach(n=>removeEventListener(n,first,true));clearInterval(fade);fade=setInterval(()=>{M.volume=Math.min(.45,M.volume+.015);if(M.volume>=.45)clearInterval(fade)},60)}).catch(()=>{})};
 const first=e=>{if(!Q.contains(e.target))start()};
 ev.forEach(n=>addEventListener(n,first,true));M.onplay=M.onpause=mark;const P=['song1','song2','song3','song4'];let pl=[],now='';try{now=localStorage.getItem('last')||''}catch(e){}
 /* Случайный порядок: каждый заход начинается с другой песни, подряд одна и та же не повторяется. */
 const nextT=()=>{if(!pl.length){pl=[...P];for(let i=pl.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[pl[i],pl[k]]=[pl[k],pl[i]]}if(pl[0]===now)pl.push(pl.shift())}now=pl.shift();M.src='snd/'+now+'.mp3'};
-nextT();M.addEventListener('playing',()=>{try{localStorage.setItem('last',now)}catch(e){}});M.onended=()=>{nextT();M.play().catch(()=>{})};
+if(MUSIC)nextT();else Q.style.display='none';M.addEventListener('playing',()=>{try{localStorage.setItem('last',now)}catch(e){}});M.onended=()=>{nextT();M.play().catch(()=>{})};
 Q.onclick=()=>{want=M.paused;try{localStorage.setItem('snd',want?'on':'off')}catch(e){}if(want)start();else M.pause()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)M.pause();else start()});
 start();
